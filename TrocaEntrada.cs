@@ -144,6 +144,7 @@ static class TrocaEntrada
         {
             uint r = MsgWaitForMultipleObjects(1, handles, false, 0xFFFFFFFF, QS_ALLINPUT);
             if (r == 0) break; // --parar
+            if (r == 0xFFFFFFFF) Thread.Sleep(50); // espera falhou: não girar sem descanso
             MSG msg;
             while (PeekMessage(out msg, IntPtr.Zero, 0, 0, PM_REMOVE))
             {
@@ -154,6 +155,7 @@ static class TrocaEntrada
         }
         RemoveTrayIcon();
         GC.KeepAlive(mutex);
+        GC.KeepAlive(stop); // sem isto o GC fecha o evento, a espera falha e o laço usa um núcleo inteiro
         return 0;
     }
 
